@@ -1,0 +1,15 @@
+[package]
+name = "libbrynja"
+description = "Private Rust facade for the libbrynja native library project"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+libbrynja-policy.workspace = true

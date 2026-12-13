@@ -1,6 +1,6 @@
 # libbrynja 0.1.0 release notes
 
-**Unreleased development draft.** No tag, release approval or native archive exists.
+**Workspace foundation.** This milestone is for development only. It has no native archives or production support.
 
 ## Outcome
 
@@ -14,6 +14,8 @@ The workspace can be built without a sibling checkout. The main crate exposes th
 
 ## Security and verification
 
+The [maintainer’s SAST report](../security/pentest/v0.1.0.md) covers all three commits through `c60e2afbba9a29e3fb7b09c6182400afcc87aa1278986366d5d3596e4d75ee09` and the complete implementation tree. No findings were reported. No retest was needed.
+
 Follow the [verification commands](../docs/VERIFICATION.md). Local evidence is limited to Rust tests on Linux and the [compile matrix](../docs/PLATFORMS.md). Cross-checks do not establish native integration. No cryptographic security, independent review, reproducibility or production claim is made.
 
 ### Foundation checks on 2026-12-13
@@ -26,10 +28,8 @@ Follow the [verification commands](../docs/VERIFICATION.md). Local evidence is l
 | Target checks | Seven hosted triples and one bare-metal portability target compiled |
 | Tool freshness, cargo-deny and cargo-audit | Passed for the workspace with no external Rust crates |
 | Inventory | Generated CycloneDX 1.6 locally |
-| Release metadata | Correctly blocked because the candidate report is absent |
+| Maintainer review | Static review passed for the implementation identified above |
 
-These are working-tree observations. Final release evidence must identify the reviewed commit.
+## Release and migration
 
-## Remaining release requirements
-
-Obtain separate review and pentest evidence for the frozen candidate, confirm hosted CI and default CodeQL, record final results and identities, and obtain release approval under the [runbook](../docs/RELEASE_RUNBOOK.md). There are no supported deployed versions to migrate.
+The [release procedure](../docs/RELEASE_RUNBOOK.md) requires final local checks, GitHub CI and default CodeQL on the final commit, then explicit approval for a signed tag. The implementation review does not authorize distribution. There are no earlier supported versions to migrate.

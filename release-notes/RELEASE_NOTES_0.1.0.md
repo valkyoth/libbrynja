@@ -9,7 +9,7 @@ The workspace can be built without a sibling checkout. The main crate exposes th
 ## Changes and compatibility
 
 - Introduced the [crate map](../docs/ARCHITECTURE.md), source snapshot and [version plan](../docs/VERSION_PLAN.md).
-- Added locked local tests, CI, weekly version checks and metadata-only release review.
+- Added locked local tests, CI, weekly version checks and a local final gate with separate committed metadata checks.
 - Kept both crates private and free of external dependencies. No ABI, header, loader name, upgrade procedure or stable Rust API is promised at this stage.
 
 ## Security and verification
@@ -22,7 +22,7 @@ Follow the [verification commands](../docs/VERIFICATION.md). Local evidence is l
 | --- | --- |
 | Clean offline build with Rust 1.100.1 | Passed on Linux x86-64 without sibling repositories |
 | Debug and optimized Rust tests | Two unit tests and one doctest passed in each profile |
-| Repository policy | Six regression tests passed, including plan alignment and IDEA coverage |
+| Repository policy | Six policy tests and five release workflow tests passed, including plan alignment, IDEA coverage and GitHub corrections |
 | Target checks | Seven hosted triples and one bare-metal portability target compiled |
 | Tool freshness, cargo-deny and cargo-audit | Passed for the workspace with no external Rust crates |
 | Inventory | Generated CycloneDX 1.6 locally |

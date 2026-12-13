@@ -1,25 +1,52 @@
 # Release procedure
 
-Every milestone and patch follows this sequence. The repository is currently at the foundation stage. Hosted protections, independent assessment and native artifact qualification remain open.
+Use this sequence for every milestone and patch. The maintainer performs the pentest and pushes the branch. Local commits can be made throughout development. Tagging and pushing the release tag require separate explicit approval.
 
-1. Select the [version](VERSION_PLAN.md), review its [acceptance criteria](RELEASE_PLAN.md) and pin inputs. Recheck upstream versions and approve dependency changes. Set the workspace version, internal exact requirements and lockfile together. Confirm every Cargo manifest is explicitly private.
-2. Run all [verification lanes](VERIFICATION.md) that apply, record failures and missing hosts, and reconcile every supported claim with current evidence. Update the changelog and `release-notes/RELEASE_NOTES_X.Y.Z.md` with outcome, changes, compatibility, security impact, support, migration, commands, results, limitations and artifact identity. Finish these before the review commit.
-3. Obtain separate review and freeze the candidate. Require a pentest for every version, including 0.1.0. Track sensitive material privately. Remediate findings, refresh affected evidence and require a clean retest against the final reviewed commit. Preserve a redacted permanent report. Never infer PASS from missing evidence.
-4. Commit only `security/pentest/vX.Y.Z.md` as the direct child of the reviewed commit. Use a regular file. Its first heading must be `# vX.Y.Z pentest`. Supply one line per field listed below. Confirm the final notes are no longer marked unreleased. Run `python3 scripts/check_repository.py --candidate` from a clean checkout. The manual release workflow repeats this metadata check without release permissions.
-5. Verify the review evidence and signer identity manually. The script checks structure and parent identity only. Confirm all required GitHub checks and default CodeQL results for the final commit. Changes beyond the report reopen review. Record explicit maintainer approval before signing a unique immutable annotated tag or distributing native packages.
-6. Verify tag, source, artifact digests, signatures, SBOM, attestations and release notes agree. Publish only authorized source and native assets. No Cargo registry uploads, registry credentials or automated release jobs. If a release must be withdrawn, preserve history, announce affected identities and issue a separately reviewed correction.
+## 1. Finish implementation and stop for review
 
-## Report fields
+Select the [version](VERSION_PLAN.md) and its [acceptance criteria](RELEASE_PLAN.md). Update the workspace version, internal requirements and lockfile together. Review the final check list at the start of the version. Run the tests relevant to the change, complete the draft release notes and commit the implementation. Give the maintainer the version and full commit ID for the pentest.
+
+- If the maintainer reports findings, fix them, add regression coverage, run affected checks and commit. Hand back the new commit ID for retest. Repeat until the maintainer confirms green.
+- On a green initial result or retest, record the maintainer's actual disposition in `security/pentest/vX.Y.Z.md`. Keep sensitive details private. Do not generate a PASS from CI or from an absent report.
+
+## 2. Run final checks and commit
+
+Prepare the permanent report, finalize `release-notes/RELEASE_NOTES_X.Y.Z.md` and update the changelog. Keep these changes uncommitted during the final checks. Use the actual version in these commands.
+
+```sh
+scripts/tag_gate.sh v0.1.0 --list
+scripts/tag_gate.sh v0.1.0
+```
+
+The list command only displays the checks. The full command verifies the reviewed identity, runs workspace checks, target checks and online supply chain checks in order, and stops on failure. Only the versioned report, release notes and changelog may differ from the implementation commit. The gate never commits, pushes or tags.
+
+After success commit the report and final documentation together. Verify the committed metadata with `scripts/tag_gate.sh v0.1.0 --candidate`. This is a local metadata check. It cannot verify the reviewer's identity, the maintainer's authorization or GitHub results.
+
+## 3. Wait for GitHub
+
+Hand the commit to the maintainer for the branch push. Wait for required GitHub checks and default CodeQL on that exact commit. If a check fails, fix the problem, run the affected tests, commit and repeat the branch handoff. **A GitHub failure does not restart the pentest or the full final gate.** Keep the original reviewed ID in the report. Record the correction and its test results in the commit or release notes.
+
+For example, `scripts/tag_gate.sh v0.1.0 --check targets` runs only the target checks. Other choices are `workspace` and `supply-chain`. A single correction check never counts as a full gate. CI validates the committed metadata when the current version has a report. A manual metadata workflow remains available. Neither runs a release job.
+
+## 4. Request tag approval
+
+Confirm a clean committed tree, the intended version and green GitHub results for the latest branch commit. Disregard results for superseded commits. Ask the maintainer for permission to create and push the signed annotated tag, naming the exact tag and commit. Wait for explicit approval. If the commit changes, confirm its checks and request approval for the new identity.
+
+Keep tags immutable. Verify source and artifact identities, signatures, SBOM, attestations and release notes before any separately authorized native distribution. Never publish a Cargo package. Preserve withdrawn release history and use a new reviewed patch version for corrections.
+
+## Permanent record
+
+The first line is `# vX.Y.Z pentest`. Supply each field once as a line in the form `Field: value`. The report is first committed alongside final release documentation. Its parent identifies the reviewed implementation. Later GitHub fixes advance the branch while preserving that record.
 
 | Field | Required content |
 | --- | --- |
-| Status | PASS only after verified closure |
-| Reviewed commit | Full object ID of the direct parent |
-| Reviewer | Accountable reviewer identity |
-| Scope | Candidate, components, platforms and exclusions |
-| Evidence | Durable review references and artifact identities |
-| Retest | Resolution and final disposition, including clean initial results |
+| Status | PASS only after the maintainer confirms green |
+| Reviewed commit | Full Git ID of the implementation or last retested fix |
+| Reviewer | Actual reviewer identity |
+| Scope | Version, components and exclusions |
+| Evidence | Durable reference to the maintainer's disposition |
+| Retest | Clean initial review or final disposition after fixes |
 
-## GitHub settings to verify
+## Repository settings
 
-Enable private reporting, dependency alerts and CodeQL **default setup** in repository settings. Keep advanced CodeQL workflows absent. Require review from CODEOWNERS, signed linear history, passing CI and applicable default scanning checks on main. Protect release tags against replacement and deletion. Check the actual repository settings before recording completion. A local workflow file cannot attest to these settings.
+Enable private reporting, dependency alerts and CodeQL **default setup** in GitHub settings. Keep advanced CodeQL workflows absent. Require review from CODEOWNERS, signed linear history, CI and default scanning checks on main. Protect tags from replacement and deletion. Check the actual settings before claiming completion.

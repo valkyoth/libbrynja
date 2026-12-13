@@ -51,7 +51,7 @@ See [verification](docs/VERIFICATION.md) for cross-target and online checks. The
 
 ## Releases
 
-Read the [draft notes](release-notes/RELEASE_NOTES_0.1.0.md), [changelog](CHANGELOG.md), [release procedure](docs/RELEASE_RUNBOOK.md) and [mapping to the original proposal](docs/IDEA_COVERAGE.md). Every release requires a pentest report. Production support begins only after v1 qualification.
+Read the [draft notes](release-notes/RELEASE_NOTES_0.1.0.md), [changelog](CHANGELOG.md), [release procedure](docs/RELEASE_RUNBOOK.md) and [mapping to the original proposal](docs/IDEA_COVERAGE.md). After the maintainer confirms a green pentest or retest, run `scripts/tag_gate.sh v0.1.0` for the current version. Commit the final documentation and wait for GitHub before requesting tag approval. Production support begins only after v1 qualification.
 
 **No crate from this repository may be published to crates.io or any other registry.** Distribution is through reviewed native packages and source archives.
 

@@ -9,7 +9,7 @@ All entries are planned except the initial workspace, which is in progress. No r
 - Start from the preceding approved baseline. Read the selected scope, relevant [crate boundaries](ARCHITECTURE.md), [threat model](threat-model.md) and upstream prerequisites. Split work further before it grows beyond one reviewable change. Keep each code file at or below 500 lines.
 - Implement only the named scope with tests, a separate review of the diff and callers, updated threat decisions, evidence, changelog and release notes. The scope is a limit. A missing upstream owner blocks its dependent API. Never substitute a local primitive.
 - Follow the [verification matrix](VERIFICATION.md) and [platform policy](PLATFORMS.md) from the first change. Run the common checks plus the listed version-specific checks. Every exported operation needs the full safety record before acceptance.
-- Each exit below also requires the [release procedure](RELEASE_RUNBOOK.md), including a pentest report for **that candidate**. Stop for the external gate after implementation. Fix findings, repeat affected checks and obtain a clean retest before approval. An implementation stop grants no tag, upload or distribution permission.
+- Each exit below also requires the [release procedure](RELEASE_RUNBOOK.md), including the maintainer’s pentest of the implementation commit. Commit fixes for findings and wait for a green retest. After a green result run the final checks, commit the release documentation and wait for GitHub. Resolve CI failures with targeted tests and new commits without repeating the pentest. Ask for explicit tag and push approval only after the latest commit is green.
 - The E and G tracks have separate admission decisions. If excluded, record the reason, omit their artifacts and dependent work, and reconcile both plans before proceeding. Never mark skipped versions shipped. No algorithm is a stable placeholder. Milestone J remains [demand-driven](EXTENSIONS.md).
 - Stable v1 targets the admitted hashing, HMAC, HKDF and hosted randomness profiles. AEAD requires gate G. Production qualification applies only to the exact documented combinations. Every Cargo package remains private including after v1.
 
@@ -56,7 +56,7 @@ Let a contributor build and inspect the project from a clean checkout before any
 
 - A reviewer reproduces both identities and sees no upstream code or implicit sibling dependency in the graph.
 - The three desktop jobs pass and every required target has a recorded compile result.
-- Stop for the v0.1.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.1.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-2-0"></a>
 
@@ -82,7 +82,7 @@ Identify a callable, evidence-backed upstream path or an explicit blocker for ea
 **Exit criteria**
 
 - Every candidate is admitted for design, blocked with an upstream prerequisite, or excluded. Private composition bridges are absent.
-- Stop for the v0.2.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.2.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-3-0"></a>
 
@@ -108,7 +108,7 @@ Make it clear which failures the library can detect and which promises a host mu
 **Exit criteria**
 
 - Each risk has an owner and a test or a documented host precondition.
-- Stop for the v0.3.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.3.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-4-0"></a>
 
@@ -135,7 +135,7 @@ Catch OS assumptions before they shape the C interface.
 **Exit criteria**
 
 - Each required row has execution evidence. A missing device keeps its qualification open.
-- Stop for the v0.4.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.4.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-5-0"></a>
 
@@ -162,7 +162,7 @@ Prevent dependency drift or an unreviewed distribution from becoming a release.
 **Exit criteria**
 
 - Gate A closes with an approved dependency inventory and repeatable local and CI checks.
-- Stop for the v0.5.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.5.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="phase-b"></a>
 
@@ -193,7 +193,7 @@ Give native tooling predictable outputs while preserving the safe Rust facade.
 **Exit criteria**
 
 - Names are unambiguous and the modern graph contains only approved paths.
-- Stop for the v0.6.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.6.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-7-0"></a>
 
@@ -220,7 +220,7 @@ Make numeric results portable across compilers and stable across compatible rele
 **Exit criteria**
 
 - Each value has one meaning, including failure effects and disclosure limits.
-- Stop for the v0.7.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.7.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-8-0"></a>
 
@@ -247,7 +247,7 @@ Allow a host to decide whether its required operations are present and permitted
 **Exit criteria**
 
 - Consumers can decide compatibility without comparing full product versions or inferring certification.
-- Stop for the v0.8.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.8.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-9-0"></a>
 
@@ -274,7 +274,7 @@ Ensure the same declarations work in both source languages without manual edits.
 **Exit criteria**
 
 - CI detects a changed declaration and ordinary builds leave tracked headers untouched.
-- Stop for the v0.9.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.9.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-10-0"></a>
 
@@ -302,7 +302,7 @@ Make the exported surface auditable independently of Rust implementation symbols
 **Exit criteria**
 
 - One proven linker strategy per toolchain reproduces the allowlist without conflicting export flags.
-- Stop for the v0.10.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.10.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-11-0"></a>
 
@@ -329,7 +329,7 @@ Provide the first distribution-independent desktop installation proof.
 **Exit criteria**
 
 - A consumer needs no checkout, build-tree paths or undeclared native link flags.
-- Stop for the v0.11.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.11.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-12-0"></a>
 
@@ -356,7 +356,7 @@ Let an MSVC consumer select shared or static linkage without filename ambiguity.
 **Exit criteria**
 
 - Each consumer loads the expected build and no post-link rename is required.
-- Stop for the v0.12.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.12.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-13-0"></a>
 
@@ -382,7 +382,7 @@ Keep the installed Apple library relocatable and verifiable.
 **Exit criteria**
 
 - Native arm64 passes. Intel and universal results remain separate until both slices qualify.
-- Stop for the v0.13.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.13.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-14-0"></a>
 
@@ -408,7 +408,7 @@ Make portability claims specific to tested BSD systems.
 **Exit criteria**
 
 - Both systems have distinct execution records and no Linux-only dependency leaks into their graphs.
-- Stop for the v0.14.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.14.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-15-0"></a>
 
@@ -433,7 +433,7 @@ Validate integration from inside an installed mobile application.
 **Exit criteria**
 
 - The declared Android floor loads the expected library and returns the recorded identity.
-- Stop for the v0.15.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.15.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-16-0"></a>
 
@@ -458,7 +458,7 @@ Keep device and simulator artifacts distinct throughout packaging.
 **Exit criteria**
 
 - Gate B closes after all required installed consumers run and every artifact includes licenses, README, provenance and hashes.
-- Stop for the v0.16.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.16.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="phase-c"></a>
 
@@ -488,7 +488,7 @@ Prevent malformed length or null combinations from reaching Rust slice construct
 **Exit criteria**
 
 - Every unsafe conversion has a local justification and all detectable failures precede reference creation.
-- Stop for the v0.17.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.17.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-18-0"></a>
 
@@ -514,7 +514,7 @@ Make the exact observable write set predictable on every return path.
 **Exit criteria**
 
 - Only successful result bytes change. Explicit size queries preserve all state and the first out-of-place APIs forbid aliasing.
-- Stop for the v0.18.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.18.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-19-0"></a>
 
@@ -541,7 +541,7 @@ Give C callers a lifecycle they can implement without depending on Rust layout.
 **Exit criteria**
 
 - No raw pointer is claimed to detect stale aliases. Clone, serialization and stack layout remain private.
-- Stop for the v0.19.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.19.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-20-0"></a>
 
@@ -568,7 +568,7 @@ Give the host a reliable distinction between recoverable status returns and proc
 **Exit criteria**
 
 - Documented statuses match actual recoverable failures. Aborts, faults, allocator termination and double panic remain fatal.
-- Stop for the v0.20.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.20.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-21-0"></a>
 
@@ -595,7 +595,7 @@ Reject excessive work before allocating or mutating state.
 **Exit criteria**
 
 - Every allocation has a ceiling or fixed size and each promised allocation status is reachable.
-- Stop for the v0.21.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.21.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-22-0"></a>
 
@@ -622,7 +622,7 @@ Limit cleanup guarantees to memory the implementation actually controls.
 **Exit criteria**
 
 - Erasure claims name exact regions and exclude registers, hidden copies, swap, dumps and abnormal termination.
-- Stop for the v0.22.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.22.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-23-0"></a>
 
@@ -649,7 +649,7 @@ Specify which operations can run together without sharing mutable state.
 **Exit criteria**
 
 - Gate C closes with no unresolved ownership, cleanup, reentrancy or unwind prerequisite.
-- Stop for the v0.23.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.23.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="phase-d"></a>
 
@@ -679,7 +679,7 @@ Make a simple checksum consumer possible through a reviewed installed interface.
 **Exit criteria**
 
 - The installed digest matches the reference and rejects invalid capacities without changing output.
-- Stop for the v0.24.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.24.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-25-0"></a>
 
@@ -705,7 +705,7 @@ Let callers process large inputs incrementally and recover from short output buf
 **Exit criteria**
 
 - Retry produces the original digest and each successful final closes the live context once.
-- Stop for the v0.25.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.25.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-26-0"></a>
 
@@ -731,7 +731,7 @@ Prove a distinct digest configuration without duplicating the common boundary.
 **Exit criteria**
 
 - The SHA-384 route has its own evidence and cannot be substituted by truncating SHA-512.
-- Stop for the v0.26.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.26.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-27-0"></a>
 
@@ -757,7 +757,7 @@ Support large-message hashing with defined cumulative length behavior.
 **Exit criteria**
 
 - Both wide variants have independent consumer evidence and distinct identifiers.
-- Stop for the v0.27.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.27.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-28-0"></a>
 
@@ -783,7 +783,7 @@ Verify the SHA-3 domain and padding rules through a real consumer.
 **Exit criteria**
 
 - All consumers agree on the standardized digest with no raw state exposure.
-- Stop for the v0.28.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.28.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-29-0"></a>
 
@@ -809,7 +809,7 @@ Cover the second requested SHA-3 security level with independent acceptance data
 **Exit criteria**
 
 - The operation passes its own rate and capacity cases on each claimed route.
-- Stop for the v0.29.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.29.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-30-0"></a>
 
@@ -836,7 +836,7 @@ Detect behavioral breaks that a symbol listing alone would miss.
 **Exit criteria**
 
 - An incompatible change requires a new identity and migration notes before distribution.
-- Stop for the v0.30.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.30.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-31-0"></a>
 
@@ -863,7 +863,7 @@ Let reviewers identify which claims still apply after a change.
 **Exit criteria**
 
 - Gate D delivers an experimental installed hashing library with traceable coverage and no inferred independent approval.
-- Stop for the v0.31.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.31.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="phase-e"></a>
 
@@ -894,7 +894,7 @@ Allow administrators to omit the compatibility library entirely.
 **Exit criteria**
 
 - No modern production edge or exported symbol reaches legacy algorithms, even under feature unification checks.
-- Stop for the v0.32.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.32.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-33-0"></a>
 
@@ -920,7 +920,7 @@ Let a consumer compare old MD5 values without acquiring a new authentication mec
 **Exit criteria**
 
 - The result is labeled a checksum everywhere and absent from the modern artifact.
-- Stop for the v0.33.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.33.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-34-0"></a>
 
@@ -946,7 +946,7 @@ Enable comparison with old SHA-1 records through an explicitly named route.
 **Exit criteria**
 
 - No implicit fallback, environment switch or verification-only claim appears in examples or packages.
-- Stop for the v0.34.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.34.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-35-0"></a>
 
@@ -973,7 +973,7 @@ Prevent the optional installation from altering the modern library’s behavior.
 **Exit criteria**
 
 - Gate E requires dynamic coexistence and either demonstrated static coexistence or an explicit unsupported combination.
-- Stop for the v0.35.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.35.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="phase-f"></a>
 
@@ -1004,7 +1004,7 @@ Keep secret state inside its supported owner for the full documented lifetime.
 **Exit criteria**
 
 - Every retained secret has a genuine owner and cleanup evidence for its stated memory profile.
-- Stop for the v0.36.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.36.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-37-0"></a>
 
@@ -1030,7 +1030,7 @@ Give callers an explicit authenticated comparison with no variable tag policy.
 **Exit criteria**
 
 - Only a valid full tag succeeds and no failure reveals secret-derived diagnostics.
-- Stop for the v0.37.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.37.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-38-0"></a>
 
@@ -1056,7 +1056,7 @@ Show that wider tags and different block sizes retain the same failure guarantee
 **Exit criteria**
 
 - The wider profile has complete evidence without inheriting the smaller profile’s approval.
-- Stop for the v0.38.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.38.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-39-0"></a>
 
@@ -1083,7 +1083,7 @@ Keep key derivation domain-specific and bounded by the chosen hash profile.
 **Exit criteria**
 
 - Length limits precede allocation and the API makes no password-hardening claim.
-- Stop for the v0.39.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.39.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-40-0"></a>
 
@@ -1110,7 +1110,7 @@ Expose a single failure contract across heterogeneous hosted providers.
 **Exit criteria**
 
 - Every failure has bounded behavior and no deterministic fallback or local DRBG exists.
-- Stop for the v0.40.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.40.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-41-0"></a>
 
@@ -1136,7 +1136,7 @@ Verify the first two hosted providers in their actual application environments.
 **Exit criteria**
 
 - Each target has an independent success and failure record.
-- Stop for the v0.41.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.41.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-42-0"></a>
 
@@ -1161,7 +1161,7 @@ Account for differences between the two BSD system interfaces.
 **Exit criteria**
 
 - Each BSD build selects only its qualified OS service.
-- Stop for the v0.42.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.42.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-43-0"></a>
 
@@ -1187,7 +1187,7 @@ Keep the Windows native width and status conventions behind the adapter.
 **Exit criteria**
 
 - The Windows artifact uses the approved provider and propagates failure without fallback.
-- Stop for the v0.43.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.43.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-44-0"></a>
 
@@ -1212,7 +1212,7 @@ Close the remaining OS service requirements on real Apple platforms.
 **Exit criteria**
 
 - Gate F closes with per-target entropy records and separate keyed owner and backend reviews.
-- Stop for the v0.44.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.44.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="phase-g"></a>
 
@@ -1243,7 +1243,7 @@ Limit the first encryption design to a construction supported by current evidenc
 **Exit criteria**
 
 - Record an approved profile or exclude AEAD from the release. Raw ciphers, GHASH, one-time MACs and algorithm guessing stay private.
-- Stop for the v0.45.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.45.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-46-0"></a>
 
@@ -1268,7 +1268,7 @@ Prevent a local sender counter from being mistaken for global uniqueness.
 **Exit criteria**
 
 - A reviewer can identify the irreversible consumption point. Replay, freshness and durable storage stay with the host.
-- Stop for the v0.46.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.46.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-47-0"></a>
 
@@ -1295,7 +1295,7 @@ Keep unauthenticated data outside caller-visible storage.
 **Exit criteria**
 
 - Every failed authentication leaves caller plaintext unavailable and no decrypt-update API exists.
-- Stop for the v0.47.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.47.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-48-0"></a>
 
@@ -1321,7 +1321,7 @@ Give each accepted reservation a finite, non-transferable lifetime.
 **Exit criteria**
 
 - No counter wraps and no sender claims to coordinate other copies of a key.
-- Stop for the v0.48.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.48.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-49-0"></a>
 
@@ -1347,7 +1347,7 @@ Make retry behavior unambiguous around failures and size negotiation.
 **Exit criteria**
 
 - Queries consume nothing, every attempted nonce stays spent and the caller sees only complete results.
-- Stop for the v0.49.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.49.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-50-0"></a>
 
@@ -1374,7 +1374,7 @@ Match advertised execution paths to the exact shipping compiler and hardware.
 **Exit criteria**
 
 - Gate G excludes unqualified routes. ChaCha20-Poly1305 and any second AES profile require a separate repeat of the admission sequence.
-- Stop for the v0.50.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.50.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="phase-h"></a>
 
@@ -1404,7 +1404,7 @@ Make observable error semantics a permanent part of consumer acceptance.
 **Exit criteria**
 
 - Every required behavior has a named case and a reproducible expected result.
-- Stop for the v0.51.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.51.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-52-0"></a>
 
@@ -1431,7 +1431,7 @@ Exercise long sequences of valid operations against an independent model.
 **Exit criteria**
 
 - Each applicable state and transaction has coverage evidence with limitations and findings recorded.
-- Stop for the v0.52.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.52.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-53-0"></a>
 
@@ -1457,7 +1457,7 @@ Record the precise boundary behaviors covered by interpreter execution.
 **Exit criteria**
 
 - The published coverage table identifies executed code and leaves native-only obligations open.
-- Stop for the v0.53.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.53.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-54-0"></a>
 
@@ -1483,7 +1483,7 @@ Distinguish instrumented execution from an ordinary native test pass.
 **Exit criteria**
 
 - Each required target has scoped results, with no inference from a caller-only instrumented run to Rust.
-- Stop for the v0.54.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.54.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-55-0"></a>
 
@@ -1509,7 +1509,7 @@ Let a downstream builder reproduce the build without the original workstation.
 **Exit criteria**
 
 - All named outputs can be traced to declared inputs in the archive and approved cache.
-- Stop for the v0.55.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.55.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-56-0"></a>
 
@@ -1534,7 +1534,7 @@ Qualify all advertised packaging choices against realistic applications.
 **Exit criteria**
 
 - Every claimed platform and linkage pair has an actual consumer result and a documented update path.
-- Stop for the v0.56.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.56.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-57-0"></a>
 
@@ -1560,7 +1560,7 @@ Establish the exact scope of independent human assurance.
 **Exit criteria**
 
 - A signed or otherwise attributable external review is recorded. Self-review and automated checks cannot close this step.
-- Stop for the v0.57.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.57.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-58-0"></a>
 
@@ -1586,7 +1586,7 @@ Ensure review outcomes survive remediation and subsequent changes.
 **Exit criteria**
 
 - Gate H closes with no unresolved release-blocking finding and published residual limitations.
-- Stop for the v0.58.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.58.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="phase-i"></a>
 
@@ -1615,7 +1615,7 @@ Give consumers a portable compatibility contract for the lifetime of ABI major o
 **Exit criteria**
 
 - The v1 manifest is complete and no feature choice silently removes a promised symbol.
-- Stop for the v0.59.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.59.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-60-0"></a>
 
@@ -1641,7 +1641,7 @@ Allow side-by-side installation and predictable upgrade selection.
 **Exit criteria**
 
 - Consumers resolve the intended ABI major without relying on a version call after loading.
-- Stop for the v0.60.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.60.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-61-0"></a>
 
@@ -1668,7 +1668,7 @@ Ensure integrators can build without knowledge of the Rust workspace.
 **Exit criteria**
 
 - Only documented files are needed and the package inventory matches the selected profile.
-- Stop for the v0.61.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.61.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-62-0"></a>
 
@@ -1694,7 +1694,7 @@ Let consumers verify the origin and contents of their selected package.
 **Exit criteria**
 
 - Every distributed byte has attributable provenance and verification instructions.
-- Stop for the v0.62.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.62.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-63-0"></a>
 
@@ -1719,7 +1719,7 @@ Quantify build determinism separately from successful signature verification.
 **Exit criteria**
 
 - The release claims reproducibility only for matching independently reproduced outputs.
-- Stop for the v0.63.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.63.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-64-0"></a>
 
@@ -1745,7 +1745,7 @@ Give downstream maintainers a workable response to security and compatibility ch
 **Exit criteria**
 
 - The support owner accepts the stated window and every distribution has an actionable update route.
-- Stop for the v0.64.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.64.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v0-65-0"></a>
 
@@ -1770,7 +1770,7 @@ Confirm that an incomplete or out-of-date evidence set cannot justify production
 **Exit criteria**
 
 - Gate I requires current results for every supported claim and no unresolved release blocker. Any changed input reopens affected checks.
-- Stop for the v0.65.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v0.65.0 pentest. Require a maintainer-confirmed PASS before final checks.
 
 <a id="v1-0-0"></a>
 
@@ -1796,4 +1796,4 @@ Deliver a supported native library with the smallest independently qualified pro
 **Exit criteria**
 
 - Production status requires independent sign-off, the final report and explicit maintainer authorization for a signed immutable tag and native distribution.
-- Stop for the v1.0.0 pentest. Require a reviewed PASS report for the exact candidate before release.
+- Stop for the v1.0.0 pentest. Require a maintainer-confirmed PASS before final checks.

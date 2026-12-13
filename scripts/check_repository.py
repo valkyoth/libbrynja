@@ -94,16 +94,29 @@ def report(data, tag, reviewed):
         require(len(values) == 1 and values[0].strip(), f"invalid {key}")
 
 
-def candidate(version):
+def candidate(version, *, before_commit=False):
+    """Check the human disposition before final checks or on a committed branch."""
     tag = "v" + version
     path = Path(f"security/pentest/{tag}.md")
     require(path.is_file() and not path.is_symlink(), f"missing regular report {path}")
-    require(not git("status", "--porcelain"), "unclean candidate")
-    parents = git("show", "-s", "--format=%P", "HEAD").split()
-    require(len(parents) == 1, "report must have one parent")
-    require(git("diff", "--name-only", parents[0], "HEAD") == str(path),
-            "expected a report-only commit")
-    report(read(path), tag, parents[0])
+    allowed = {str(path), "CHANGELOG.md", f"release-notes/RELEASE_NOTES_{version}.md"}
+    if before_commit:
+        reviewed = git("rev-parse", "HEAD")
+        # Only the disposition and release documentation may still be in progress.
+        changed = set(git("diff", "--no-renames", "--name-only", "-z", "HEAD").split("\0"))
+        changed.update(git("ls-files", "--others", "--exclude-standard", "-z").split("\0"))
+        require(not changed - allowed - {""}, "commit implementation changes before review")
+    else:
+        require(not git("status", "--porcelain"), "unclean candidate")
+        # Later CI fixes can advance HEAD. Keep the original reviewed identity.
+        recorded = git("log", "-1", "--diff-filter=A", "--no-renames", "--format=%H", "--", str(path))
+        require(recorded, "missing committed release report")
+        parents = git("show", "-s", "--format=%P", recorded).split()
+        require(len(parents) == 1, "report commit must have one parent and available history")
+        reviewed = parents[0]
+        changed = git("diff", "--no-renames", "--name-only", "-z", reviewed, recorded)
+        require(not set(changed.split("\0")) - allowed - {""}, "unexpected release commit contents")
+    report(read(path), tag, reviewed)
     notes = read(f"release-notes/RELEASE_NOTES_{version}.md")
     require(f"# libbrynja {version} release notes" in notes and "unreleased" not in notes.lower(),
             "release notes still in draft or wrong version")

@@ -3,6 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 python3 scripts/check_repository.py
 python3 scripts/test_repository.py
+python3 scripts/test_release_gate.py
 cargo fmt --all --check
 cargo check --locked --workspace --all-targets
 cargo clippy --locked --workspace --all-targets -- -D warnings
